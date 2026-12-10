@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eaf0f6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .contenedor {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b55;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px 2px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background-color: #2874a6;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .agregar {
+            background-color: #239b56;
+            width: 100%;
+        }
+
+        .eliminar {
+            background-color: #cb4335;
+        }
+
+        .completar {
+            background-color: #2874a6;
+        }
+
+        .pendiente {
+            background-color: #d68910;
+        }
+
+        .tarea {
+            background: #f4f6f7;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 7px;
+            border-left: 5px solid #2874a6;
+        }
+
+        .completada {
+            border-left-color: #239b56;
+            opacity: 0.7;
+        }
+
+        .completada strong {
+            text-decoration: line-through;
+        }
+
+        .estado {
+            font-size: 13px;
+            color: #555;
+        }
+
+        h2 {
+            color: #243b55;
+            margin-top: 25px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>STUDY PLANNER</h1>
+    <p>Organizador de tareas escolares</p>
+
+    <h2>Agregar tarea</h2>
+
+    <input type="text" id="nombre"
+           placeholder="Nombre de la tarea">
+
+    <input type="date" id="fecha">
+
+    <button class="agregar" onclick="agregarTarea()">
+        Agregar tarea
+    </button>
+
+    <h2>Consultar tareas</h2>
+
+    <button onclick="consultarPendientes()">
+        Tareas pendientes
+    </button>
+
+    <button onclick="consultarTodas()">
+        Todas las tareas
+    </button>
+
+    <div id="listaTareas"></div>
+
+</div>
+
+<script>
+
+    let tareas = [];
+
+    // Agregar una tarea
+    function agregarTarea() {
+
+        let nombre = document.getElementById("nombre").value;
+        let fecha = document.getElementById("fecha").value;
+
+        if (nombre.trim() === "" || fecha === "") {
+            alert("Por favor, completa todos los campos.");
+            return;
+        }
+
+        let tarea = {
+            nombre: nombre,
+            fecha: fecha,
+            completada: false
+        };
+
+        tareas.push(tarea);
+
+        document.getElementById("nombre").value = "";
+        document.getElementById("fecha").value = "";
+
+        alert("¡Tarea agregada correctamente!");
+
+        consultarTodas();
+    }
+
+    // Eliminar una tarea
+    function eliminarTarea(numero) {
+
+        if (confirm("¿Deseas eliminar esta tarea?")) {
+
+            tareas.splice(numero, 1);
+
+            alert("Tarea eliminada correctamente.");
+
+            consultarTodas();
+        }
+    }
+
+    // Marcar tarea como completada
+    function completarTarea(numero) {
+
+        tareas[numero].completada = true;
+
+        alert("¡Tarea marcada como completada!");
+
+        consultarTodas();
+    }
+
+    // Consultar tareas pendientes
+    function consultarPendientes() {
+
+        let lista = document.getElementById("listaTareas");
+
+        lista.innerHTML = "<h2> TAREAS PENDIENTES </h2>";
+
+        let hayPendientes = false;
+
+        tareas.forEach((tarea, i) => {
+
+            if (!tarea.completada) {
+
+                lista.innerHTML += `
+                    <div class="tarea">
+                        <strong>${i + 1}. ${escaparHTML(tarea.nombre)}</strong>
+                        <p>Entrega: ${formatearFecha(tarea.fecha)}</p>
+                        <p class="estado">Estado: Pendiente</p>
+
+                        <button class="completar"
+                            onclick="completarTarea(${i})">
+                            Completar
+                        </button>
+
+                        <button class="eliminar"
+                            onclick="eliminarTarea(${i})">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+
+                hayPendientes = true;
+            }
+
+        });
+
+        if (!hayPendientes) {
+            lista.innerHTML += "<p>No tienes tareas pendientes.</p>";
+        }
+    }
+
+    // Consultar todas las tareas
+    function consultarTodas() {
+
+        let lista = document.getElementById("listaTareas");
+
+        lista.innerHTML = "<h2>TODAS LAS TAREAS</h2>";
+
+        if (tareas.length === 0) {
+            lista.innerHTML += "<p>No hay tareas registradas.</p>";
+            return;
+        }
+
+        tareas.forEach((tarea, i) => {
+
+            let estado = tarea.completada
+                ? "Completada"
+                : "Pendiente";
+
+            let clase = tarea.completada
+                ? "completada"
+                : "";
+
+            lista.innerHTML += `
+                <div class="tarea ${clase}">
+                    <strong>${i + 1}. ${escaparHTML(tarea.nombre)}</strong>
+
+                    <p>Entrega: ${formatearFecha(tarea.fecha)}</p>
+
+                    <p class="estado">Estado: ${estado}</p>
+
+                    ${!tarea.completada ? `
+                        <button class="completar"
+                            onclick="completarTarea(${i})">
+                            Completar
+                        </button>
+                    ` : ""}
+
+                    <button class="eliminar"
+                        onclick="eliminarTarea(${i})">
+                        Eliminar
+                    </button>
+                </div>
+            `;
+
+        });
+    }
+
+    // Formatear fecha
+    function formatearFecha(fecha) {
+        let [anio, mes, dia] = fecha.split("-");
+        return `${dia}/${mes}/${anio}`;
+    }
+
+    // Evitar interpretar el nombre de la tarea como HTML
+    function escaparHTML(texto) {
+        return texto.replace(/[&<>"']/g, caracter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caracter]);
+    }
+
+</script>
+
+</body>
+</html>
